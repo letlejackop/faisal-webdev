@@ -1690,8 +1690,9 @@ input[type="date"].input {
   .toolbar .date-range {
     flex-wrap: wrap;
   }
+  /* 170px keeps the native "dd/mm/yyyy" text whole; narrower phones get one date per row. */
   .toolbar .date-range > .field-inline {
-    flex: 1 1 132px;
+    flex: 1 1 170px;
   }
   .toolbar input[type="date"].input {
     width: 100%;

@@ -581,11 +581,23 @@
   .pcard {
     position: relative;
   }
+  /* The icon sits low and the flag is compact, so on a narrow card the flag
+     covers neither the icon nor the edit button in the opposite corner. */
   .pcard__media {
+    align-items: end;
     height: 84px;
+    padding-block-end: 8px;
   }
   .pcard__flags {
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
     max-width: calc(100% - 56px);
+  }
+  .pcard__flags .badge {
+    padding-inline: 7px;
+  }
+  .pcard__flags .badge__dot {
+    display: none;
   }
   .pcard__body {
     padding-inline: 12px;
