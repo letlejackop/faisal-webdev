@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="og-title og-desc">
+  <title id="og-title">فيصل — مطوّر ويب Full-Stack مستقل — الرياض</title>
+  <desc id="og-desc">Faisal — Freelance Full-Stack Web Developer — Riyadh</desc>
+  <defs>
+    <pattern id="og-minor" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0v40" fill="none" stroke="#f4eee2" stroke-opacity="0.05"/>
+    </pattern>
+    <pattern id="og-major" width="200" height="200" patternUnits="userSpaceOnUse">
+      <path d="M200 0H0v200" fill="none" stroke="#f4eee2" stroke-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <!-- Ink sheet with blueprint grid -->
+  <rect width="1200" height="630" fill="#0e1b2c"/>
+  <rect width="1200" height="630" fill="url(#og-minor)"/>
+  <rect width="1200" height="630" fill="url(#og-major)"/>
+
+  <!-- Frame and crop marks -->
+  <rect x="48.5" y="48.5" width="1103" height="533" fill="none" stroke="#f4eee2" stroke-opacity="0.3"/>
+  <g fill="none" stroke="#ff5a1f" stroke-width="2">
+    <path d="M30 48.5h37M48.5 30v37"/>
+    <path d="M1133 48.5h37M1151.5 30v37"/>
+    <path d="M30 581.5h37M48.5 563v37"/>
+    <path d="M1133 581.5h37M1151.5 563v37"/>
+  </g>
+
+  <!-- Name mark -->
+  <g transform="translate(96 100) scale(2.5)">
+    <rect width="32" height="32" rx="6" fill="#f4eee2"/>
+    <path d="M9 7h14v4.5H13.5v4H21V20h-7.5v6H9z" fill="#0e1b2c"/>
+    <path d="M23 20.2l3.2 3.2-3.2 3.2-3.2-3.2z" fill="#ff5a1f"/>
+  </g>
+
+  <!-- Arabic (right-aligned) -->
+  <g font-family="'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif" direction="rtl" text-anchor="start" xml:lang="ar">
+    <text x="1104" y="176" font-size="96" font-weight="700" fill="#f4eee2">فيصل</text>
+    <text x="1104" y="240" font-size="36" fill="#c9bfae">مطوّر ويب Full-Stack مستقل — الرياض</text>
+  </g>
+
+  <!-- Ruler -->
+  <path d="M96 308.5h1008" fill="none" stroke="#f4eee2" stroke-opacity="0.4"/>
+  <path d="M96.5 304h1008" fill="none" stroke="#f4eee2" stroke-opacity="0.4" stroke-width="8" stroke-dasharray="1 15"/>
+
+  <!-- English (left-aligned) -->
+  <g font-family="'IBM Plex Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" xml:lang="en">
+    <text x="96" y="420" font-size="88" font-weight="700" fill="#f4eee2">Faisal</text>
+    <text x="96" y="476" font-size="34" fill="#c9bfae">Freelance Full-Stack Web Developer — Riyadh</text>
+  </g>
+
+  <!-- Stack line -->
+  <text x="96" y="544" font-family="'IBM Plex Mono', Consolas, 'Courier New', monospace" font-size="22" fill="#9aabbf">Java · Spring Boot · Angular · Node.js · REST APIs</text>
+  <path d="M1088 520l16 16-16 16-16-16z" fill="#ff5a1f"/>
+</svg>

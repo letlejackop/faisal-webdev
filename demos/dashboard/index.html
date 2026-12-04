@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة تحكم متجر إلكتروني — عرض تجريبي</title>
+  <meta name="description" content="عرض تجريبي للوحة تحكم متجر إلكتروني عربية (RTL): مؤشرات أداء، مخططات، إدارة الطلبات والمنتجات والعملاء. مبنية بـ HTML و CSS و JavaScript دون أي مكتبات، وكل بياناتها وهمية.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9.5 15.5V22a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-6.5M8 14l1.6-5h12.8L24 14' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Apply the saved theme before first paint, so there is no flash of the wrong one.
+       The key must match SETTINGS_KEY in js/core/store.js. -->
+  <script>
+    (function () {
+      var preference = 'system';
+      try {
+        preference = (JSON.parse(localStorage.getItem('sana-admin-demo:settings:v1')) || {}).theme || 'system';
+      } catch (error) { /* storage blocked: follow the system */ }
+      var dark = preference === 'dark' ||
+        (preference !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+
+  <!-- All paths are relative: the demo is served from a sub-path on GitHub Pages. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
+
+  <!-- The app mounts here. Until the modules load, a skeleton of the layout is shown. -->
+  <div id="app" aria-busy="true">
+    <div class="boot" aria-hidden="true">
+      <div class="boot__side">
+        <span class="sk sk--brand"></span>
+        <span class="sk sk--nav"></span>
+        <span class="sk sk--nav"></span>
+        <span class="sk sk--nav"></span>
+        <span class="sk sk--nav"></span>
+        <span class="sk sk--nav"></span>
+      </div>
+      <div class="boot__main">
+        <div class="boot__bar"><span class="sk sk--search"></span></div>
+        <div class="boot__content">
+          <span class="sk sk--title"></span>
+          <div class="boot__kpis">
+            <span class="sk sk--card"></span>
+            <span class="sk sk--card"></span>
+            <span class="sk sk--card"></span>
+            <span class="sk sk--card"></span>
+          </div>
+          <div class="boot__row">
+            <span class="sk sk--chart"></span>
+            <span class="sk sk--chart"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="sr-only" role="status">جارٍ تحميل لوحة التحكم…</p>
+  </div>
+
+  <!-- Drawers/modals and toasts live outside #app so the app can be made inert behind a dialog. -->
+  <div id="overlay-root"></div>
+  <div id="toast-root" class="toasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="fatal">
+      <h1>هذه اللوحة تحتاج إلى JavaScript</h1>
+      <p>فعّل JavaScript في متصفحك ثم أعد تحميل الصفحة لتجربة العرض.</p>
+    </div>
+  </noscript>
+
+  <!-- Safety net: never leave the visitor staring at a skeleton. ES modules do not
+       load from file:// URLs, which is the usual cause when testing locally. -->
+  <script>
+    (function () {
+      var openedAsFile = location.protocol === 'file:';
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (!app || !app.hasAttribute('aria-busy')) return; // the app started
+        app.innerHTML = '<div class="fatal" role="alert"><h1>تعذّر تشغيل لوحة التحكم</h1><p>' +
+          (openedAsFile
+            ? 'فُتحت الصفحة مباشرة من ملف على الجهاز، والمتصفحات لا تحمّل وحدات JavaScript بهذه الطريقة. شغّلها عبر خادم محلي، مثل <code>npx serve</code> أو <code>python -m http.server</code>.'
+            : 'لم تُحمَّل ملفات التطبيق. تحقّق من اتصالك بالإنترنت ثم أعد تحميل الصفحة.') +
+          '</p></div>';
+      }, openedAsFile ? 1200 : 10000);
+    })();
+  </script>
+</body>
+</html>

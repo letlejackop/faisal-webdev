@@ -1,0 +1,9 @@
+# Portfolio site: everything may be crawled.
+#
+# Crawlers only read robots.txt from the root of a host. While this site is
+# served from a sub-path (a GitHub Pages project site), this file has no
+# effect; it is here for the day the site moves to its own domain. Add a
+# "Sitemap:" line with the absolute URL once the final address is known.
+
+User-agent: *
+Disallow:

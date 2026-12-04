@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة الاستقبال — عيادات نَقاء | عرض تجريبي</title>
+  <meta name="description" content="لوحة استقبال تجريبية لعيادات نَقاء: جدول المواعيد، قائمة الحجوزات، الحجز الحضوري وحجب الأوقات. مشروع نموذجي — البيانات افتراضية.">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F3F6F5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230B7A6C'/%3E%3Cpath d='M20 9c4.2 4.9 7.5 8.6 7.5 12.7a7.5 7.5 0 01-15 0C12.5 17.6 15.8 13.9 20 9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script>
+    if (location.protocol === 'file:') document.documentElement.classList.add('is-file');
+  </script>
+</head>
+<body class="admin">
+  <a class="demo-badge" href="../../index.html">عرض تجريبي — مشروع نموذجي من استوديو فيصل</a>
+
+  <!-- ============ Demo PIN gate (no real authentication) ============ -->
+  <main class="pin" id="pin-screen">
+    <div class="pin__card">
+      <span class="pin__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+      </span>
+      <h1 class="pin__title">دخول الموظفين</h1>
+      <p class="pin__text">هذه لوحة استقبال تجريبية بلا تسجيل دخول حقيقي. استخدم الرمز الظاهر أدناه للدخول.</p>
+      <p class="pin__hint">رمز الدخول التجريبي: <bdi class="pin__code" dir="ltr">1234</bdi></p>
+
+      <form class="pin__form" id="pin-form" novalidate>
+        <label class="field__label" for="pin-input">رمز الدخول</label>
+        <input class="input pin__input" id="pin-input" name="pin" type="text" inputmode="numeric" dir="ltr"
+               maxlength="4" autocomplete="off" placeholder="••••" aria-describedby="pin-error">
+        <p class="field__error" id="pin-error" aria-live="polite"></p>
+        <button class="btn btn--primary pin__submit" type="submit">دخول إلى اللوحة</button>
+      </form>
+
+      <p class="boot-note__file">تعمل اللوحة عند فتح الصفحة عبر خادم ويب (مثل GitHub Pages أو خادم محلي)، لأن المتصفحات لا تسمح بتحميل وحدات JavaScript من الملفات المحلية مباشرة.</p>
+      <noscript><p class="field__error">تحتاج اللوحة إلى تفعيل JavaScript في متصفحك.</p></noscript>
+
+      <a class="pin__back" href="index.html">العودة إلى صفحة الحجز</a>
+    </div>
+  </main>
+
+  <!-- ============ Dashboard ============ -->
+  <div class="adm" id="admin-app" hidden>
+    <header class="adm-bar">
+      <div class="container adm-bar__inner">
+        <a class="brand" href="index.html" aria-label="عيادات نَقاء — صفحة الحجز">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="12" fill="#0B7A6C"/>
+            <path d="M20 9c4.2 4.9 7.5 8.6 7.5 12.7a7.5 7.5 0 01-15 0C12.5 17.6 15.8 13.9 20 9z" fill="#fff"/>
+            <path d="M29 7.5v4M27 9.5h4" stroke="#BFE7DF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="brand__text">
+            <strong>عيادات نَقاء</strong>
+            <small>لوحة الاستقبال</small>
+          </span>
+        </a>
+        <div class="adm-bar__actions">
+          <a class="btn btn--ghost btn--sm" href="index.html">صفحة الحجز</a>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="reset-demo">إعادة ضبط بيانات العرض</button>
+          <button class="btn btn--secondary btn--sm" type="button" id="lock-btn">
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+            <span>قفل</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container adm-main">
+      <div class="adm-head">
+        <div>
+          <h1 class="adm-head__title" id="admin-title" tabindex="-1">مواعيد العيادة</h1>
+          <p class="adm-head__date" id="admin-today"></p>
+        </div>
+        <div class="adm-head__actions">
+          <button class="btn btn--primary" type="button" id="btn-walkin">
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            <span>حجز حضوري</span>
+          </button>
+          <button class="btn btn--secondary" type="button" id="btn-block">
+            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+            <span>حجب وقت</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="stats" id="stats" aria-label="مؤشرات العيادة"></section>
+
+      <div class="tabs" id="view-tabs" role="tablist" aria-label="طريقة عرض المواعيد">
+        <button class="tabs__tab" type="button" role="tab" id="tab-schedule" aria-controls="view-schedule" aria-selected="true">الجدول الزمني</button>
+        <button class="tabs__tab" type="button" role="tab" id="tab-list" aria-controls="view-list" aria-selected="false" tabindex="-1">قائمة الحجوزات</button>
+      </div>
+
+      <section class="view" id="view-schedule" role="tabpanel" aria-labelledby="tab-schedule"></section>
+      <section class="view" id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden></section>
+
+      <div class="adm-foot">
+        <p class="adm-note">عرض تجريبي: البيانات افتراضية ومحفوظة في هذا المتصفح فقط. افتح صفحة الحجز في تبويب آخر، واحجز موعدًا، وسيظهر هنا مباشرة.</p>
+        <button class="btn btn--secondary btn--sm" type="button" data-action="reset-demo">إعادة ضبط بيانات العرض</button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin/main.js"></script>
+</body>
+</html>

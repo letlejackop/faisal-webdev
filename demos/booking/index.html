@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عيادات نَقاء — احجز موعدك | عرض تجريبي</title>
+  <meta name="description" content="عرض تجريبي لنظام حجز مواعيد عيادة أسنان وجلدية: اختيار الخدمة والطبيب والوقت، تأكيد فوري، وتعديل أو إلغاء الموعد. مشروع نموذجي — البيانات افتراضية.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F8F5EF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230B7A6C'/%3E%3Cpath d='M20 9c4.2 4.9 7.5 8.6 7.5 12.7a7.5 7.5 0 01-15 0C12.5 17.6 15.8 13.9 20 9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/patient.css">
+  <script>
+    // ES modules cannot load from file:// — flag it so the page can explain instead of looking broken.
+    if (location.protocol === 'file:') document.documentElement.classList.add('is-file');
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#booking">انتقل إلى حجز الموعد</a>
+
+  <a class="demo-badge" href="../../index.html">عرض تجريبي — مشروع نموذجي من استوديو فيصل</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="عيادات نَقاء — أعلى الصفحة">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="12" fill="#0B7A6C"/>
+          <path d="M20 9c4.2 4.9 7.5 8.6 7.5 12.7a7.5 7.5 0 01-15 0C12.5 17.6 15.8 13.9 20 9z" fill="#fff"/>
+          <path d="M29 7.5v4M27 9.5h4" stroke="#BFE7DF" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__text">
+          <strong>عيادات نَقاء</strong>
+          <small>طب الأسنان والجلدية</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="أقسام الصفحة">
+        <a href="#booking">حجز موعد</a>
+        <a href="#my-bookings">مواعيدي</a>
+        <a href="#clinic-info">معلومات العيادة</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="btn btn--ghost btn--sm site-header__mine" href="#my-bookings">مواعيدي</a>
+        <a class="btn btn--primary btn--sm" href="#booking">احجز موعدك</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">طب الأسنان · الجلدية والعناية بالبشرة</p>
+          <h1 class="hero__title">ابتسامة مطمئنة وبشرة نضرة، <span class="hero__accent">تبدأ بموعد يناسبك</span></h1>
+          <p class="hero__lead">احجز موعدك في عيادات نَقاء خلال دقيقة واحدة: اختر الخدمة والطبيب والوقت الذي يناسبك، واحصل على تأكيد فوري مع إمكانية تعديل الموعد أو إلغائه متى شئت.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--lg" href="#booking">
+              <span>احجز موعدك</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </a>
+            <a class="btn btn--secondary btn--lg" href="#my-bookings">لديّ موعد مسبق</a>
+          </div>
+          <ul class="hero__points">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/></svg>
+              تأكيد فوري للحجز
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/></svg>
+              تعديل وإلغاء بسهولة
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.5"/></svg>
+              تذكير قبل الموعد
+            </li>
+          </ul>
+        </div>
+
+        <!-- Decorative product preview; the live values are filled in by js/patient/main.js -->
+        <div class="hero__visual" aria-hidden="true">
+          <svg class="hv-bg" viewBox="0 0 480 440" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="244" cy="222" r="186" fill="#E2F3EF"/>
+            <circle cx="244" cy="222" r="146" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="1 11" stroke-linecap="round"/>
+            <circle cx="404" cy="78" r="50" fill="#F3ECDF"/>
+            <circle cx="70" cy="368" r="36" fill="#F3ECDF"/>
+            <path d="M52 92v18M43 101h18" stroke="#0B7A6C" stroke-width="3" stroke-linecap="round"/>
+            <path d="M438 318v14M431 325h14" stroke="#0B7A6C" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+            <circle cx="120" cy="44" r="5" fill="#0B7A6C" opacity=".3"/>
+            <circle cx="420" cy="398" r="6" fill="#0B7A6C" opacity=".22"/>
+            <!-- tooth -->
+            <path transform="translate(375 49) scale(2.4)" stroke="#A66A14" stroke-width="1.1" stroke-linejoin="round" d="M7.5 3.5C5.3 3.5 4 5.2 4 7.6c0 1.9.6 3.2 1.1 4.6.5 1.5.6 3 .9 4.9.2 1.6.7 3.4 1.8 3.4 1.2 0 1.4-1.5 1.7-3.1.3-1.5.9-2.6 2.5-2.6s2.2 1.1 2.5 2.6c.3 1.6.5 3.1 1.7 3.1 1.1 0 1.6-1.8 1.8-3.4.3-1.9.4-3.4.9-4.9.5-1.4 1.1-2.7 1.1-4.6 0-2.4-1.3-4.1-3.5-4.1-1.7 0-2.8.9-4.5.9s-2.8-.9-4.5-.9z"/>
+            <!-- droplet -->
+            <path transform="translate(49 346) scale(1.75)" stroke="#A66A14" stroke-width="1.4" stroke-linejoin="round" d="M12 3.2c3.2 3.7 6 6.9 6 10.3a6 6 0 01-12 0c0-3.4 2.8-6.6 6-10.3z"/>
+          </svg>
+
+          <div class="hv-card hv-card--days">
+            <span class="hv-label">الأيام المتاحة القادمة</span>
+            <div class="hv-days" id="hero-days">
+              <span class="hv-day is-active"><small>سبت</small><b>5</b></span>
+              <span class="hv-day"><small>أحد</small><b>6</b></span>
+              <span class="hv-day"><small>اثنين</small><b>7</b></span>
+              <span class="hv-day"><small>ثلاثاء</small><b>8</b></span>
+              <span class="hv-day"><small>أربعاء</small><b>9</b></span>
+            </div>
+          </div>
+
+          <div class="hv-card hv-card--next">
+            <span class="hv-label">أقرب موعد متاح</span>
+            <p class="hv-when">
+              <b id="hero-next-day">غدًا</b>
+              <span class="hv-time" id="hero-next-time">10:30 ص</span>
+            </p>
+            <div class="hv-doctor">
+              <span class="avatar">
+                <svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="19" r="8" fill="currentColor"/><path d="M8 46c0-9.4 7.2-15 16-15s16 5.6 16 15z" fill="currentColor"/></svg>
+              </span>
+              <span class="hv-doctor__text">
+                <b id="hero-next-doctor">د. سارة العتيبي</b>
+                <small id="hero-next-role">استشارية طب وتجميل الأسنان</small>
+              </span>
+            </div>
+            <span class="hv-status">متاح للحجز الآن</span>
+          </div>
+
+          <div class="hv-card hv-card--reminder">
+            <span class="hv-bell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>
+            </span>
+            <span class="hv-reminder__text">
+              <b>تذكير بالموعد</b>
+              <small>قبل زيارتك بيوم واحد</small>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Booking wizard ============ -->
+    <section class="section" id="booking" aria-labelledby="booking-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">الحجز الإلكتروني</p>
+          <h2 class="section__title" id="booking-title">احجز موعدك في أربع خطوات</h2>
+          <p class="section__lead">الخدمة، ثم الطبيب، ثم الوقت المناسب، ثم بياناتك — ويصلك رقم مرجع تدير به موعدك لاحقًا.</p>
+        </header>
+
+        <div class="wizard-root" id="wizard-root">
+          <div class="boot-note">
+            <p class="boot-note__loading">جارٍ تجهيز نظام الحجز…</p>
+            <p class="boot-note__file">يعمل نظام الحجز عند فتح الصفحة عبر خادم ويب (مثل GitHub Pages أو خادم محلي)، لأن المتصفحات لا تسمح بتحميل وحدات JavaScript من الملفات المحلية مباشرة.</p>
+            <noscript><p>يحتاج نظام الحجز إلى تفعيل JavaScript في متصفحك.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ My appointments ============ -->
+    <section class="section section--tint" id="my-bookings" aria-labelledby="my-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">مواعيدي</p>
+          <h2 class="section__title" id="my-title">لديك موعد مسبق؟</h2>
+          <p class="section__lead">أدخل رقم جوالك ورقم المرجع لعرض موعدك، ثم عدّل وقته أو ألغِه دون الحاجة إلى الاتصال.</p>
+        </header>
+        <div id="lookup-root"></div>
+      </div>
+    </section>
+
+    <!-- ============ Clinic info (placeholders) ============ -->
+    <section class="section" id="clinic-info" aria-labelledby="info-title">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow">معلومات العيادة</p>
+          <h2 class="section__title" id="info-title">قبل زيارتك</h2>
+        </header>
+        <div class="info-grid">
+          <article class="info-card">
+            <span class="info-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <h3>ساعات العمل</h3>
+            <dl class="hours">
+              <div><dt>السبت – الخميس</dt><dd>9:00 ص – 9:00 م</dd></div>
+              <div><dt>الجمعة</dt><dd>مغلق</dd></div>
+            </dl>
+            <p class="info-card__note">تختلف أيام دوام كل طبيب، وتظهر لك عند اختياره.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.5s7-6.2 7-11.5a7 7 0 10-14 0c0 5.3 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </span>
+            <h3>الموقع</h3>
+            <p>شارع النموذج، حي المثال — مدينة افتراضية</p>
+            <p class="info-card__note">عنوان غير حقيقي، مكتوب لأغراض العرض فقط.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            </span>
+            <h3>التواصل</h3>
+            <p><bdi class="ltr" dir="ltr">05XX XXX XXX</bdi></p>
+            <p><bdi class="ltr" dir="ltr">hello@naqaa.example</bdi></p>
+            <p class="info-card__note">بيانات تواصل افتراضية — لا يوجد رقم أو بريد فعلي.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__about">
+        <p class="site-footer__brand">عيادات نَقاء</p>
+        <p>هذا الموقع عرض تجريبي لنظام حجز مواعيد. العيادة والأطباء والمواعيد بيانات افتراضية، ولا تُرسل أي معلومات إلى أي خادم: كل ما تُدخله يُحفظ في متصفحك فقط.</p>
+      </div>
+      <ul class="site-footer__links">
+        <li><a href="admin.html">دخول الموظفين — عرض تجريبي</a></li>
+        <li><button type="button" class="link-btn" data-action="reset-demo">إعادة ضبط بيانات العرض</button></li>
+        <li><a href="../../index.html">العودة إلى معرض الأعمال</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script type="module" src="js/patient/main.js"></script>
+</body>
+</html>
