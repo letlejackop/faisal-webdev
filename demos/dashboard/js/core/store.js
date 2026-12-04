@@ -166,7 +166,10 @@ export function saveProduct(values, id = null) {
   if (product) {
     Object.assign(product, values);
   } else {
-    const nextNumber = state.products.reduce((max, p) => Math.max(max, Number(p.id.slice(1)) || 0), 0) + 1;
+    // Ids are never reused: a new product must not inherit a deleted one's sales history.
+    const used = [...state.products.map((p) => p.id), ...state.orders.flatMap((o) => o.items.map((i) => i.productId))];
+    const nextNumber = used.reduce((max, pid) => Math.max(max, Number(String(pid).slice(1)) || 0), state.lastProductNumber || 0) + 1;
+    state.lastProductNumber = nextNumber;
     product = { id: `p${String(nextNumber).padStart(2, '0')}`, createdAt: new Date().toISOString(), ...values };
     state.products.unshift(product);
   }

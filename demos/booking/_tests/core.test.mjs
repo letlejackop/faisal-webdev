@@ -58,7 +58,7 @@ function makeStore({ at = '2026-12-01T05:00:00Z', backend = createMemoryBackend(
   return { store, backend, clock };
 }
 
-const patient = (n = 1) => ({ name: 'نورة التجربة', mobile: `05510000${String(n).padStart(2, '0')}` });
+const patient = (n = 1) => ({ name: 'نورة التجربة', mobile: `05000000${String(n).padStart(2, '0')}` });
 
 /** First free start for a doctor/date according to the store's own data. */
 function firstFree(store, doctor, date, duration = 30) {
@@ -331,19 +331,19 @@ test('availability: patients can only modify confirmed, future bookings', () => 
 /* ---------- validation ---------- */
 
 test('validation: Saudi mobile numbers', () => {
-  assert.equal(validateMobile('0551234567').ok, true);
-  assert.equal(validateMobile('055 123 4567').value, '0551234567');
-  assert.equal(validateMobile('٠٥٥١٢٣٤٥٦٧').value, '0551234567');
-  assert.equal(validateMobile('+966551234567').value, '0551234567');
-  assert.equal(validateMobile('00966 55 123 4567').value, '0551234567');
-  assert.equal(validateMobile('551234567').value, '0551234567');
-  for (const bad of ['', '055123456', '05512345678', '0451234567', '1551234567', 'abcdefghij', '05x1234567']) {
+  assert.equal(validateMobile('0500000012').ok, true);
+  assert.equal(validateMobile('050 000 0012').value, '0500000012');
+  assert.equal(validateMobile('٠٥٠٠٠٠٠٠١٢').value, '0500000012');
+  assert.equal(validateMobile('+966500000012').value, '0500000012');
+  assert.equal(validateMobile('00966 50 000 0012').value, '0500000012');
+  assert.equal(validateMobile('500000012').value, '0500000012');
+  for (const bad of ['', '050000001', '05000000123', '0400000012', '1500000012', 'abcdefghij', '05x0000012']) {
     assert.equal(validateMobile(bad).ok, false, bad);
   }
   assert.equal(validateMobile('', { required: false }).ok, true);
   assert.equal(validateMobile('123', { required: false }).ok, false);
   assert.equal(normalizeDigits('۱۲۳٤٥'), '12345');
-  assert.equal(normalizeMobile(' 05-5123-4567 '), '0551234567');
+  assert.equal(normalizeMobile(' 05-0000-0012 '), '0500000012');
 });
 
 test('validation: names, notes, references and the whole form', () => {
@@ -363,10 +363,12 @@ test('validation: names, notes, references and the whole form', () => {
   assert.equal(validateReference('NQ-DEMO1').ok, true);
   assert.equal(validateReference('').ok, false);
   assert.equal(validateReference('NQ-12').ok, false);
+  assert.match(validateReference('').error, /أدخل رقم المرجع/);
+  assert.match(validateReference('###').error, /NQ-AB123/, 'symbols only → the format message, not "enter a reference"');
 
-  const good = validatePatientForm({ name: 'منى الزهراني', mobile: '0551234567', notes: '', reminder: 'whatsapp' });
+  const good = validatePatientForm({ name: 'منى الزهراني', mobile: '0500000012', notes: '', reminder: 'whatsapp' });
   assert.equal(good.ok, true);
-  assert.deepEqual(good.values, { name: 'منى الزهراني', mobile: '0551234567', notes: '', reminder: 'whatsapp' });
+  assert.deepEqual(good.values, { name: 'منى الزهراني', mobile: '0500000012', notes: '', reminder: 'whatsapp' });
   const bad = validatePatientForm({ name: '', mobile: '123', notes: 'x'.repeat(400), reminder: 'pigeon' });
   assert.equal(bad.ok, false);
   assert.deepEqual(Object.keys(bad.errors).sort(), ['mobile', 'name', 'notes', 'reminder']);
@@ -638,9 +640,9 @@ test('store: input is validated at the boundary', () => {
   assert.equal(store.createBooking({ ...ok, start: 13 * 60 + 30 }).reason, 'outside_hours');
   assert.equal(store.createBooking({ ...ok, start: slot.start + 7.5 }).reason, 'invalid');
   // Arabic-Indic digits and spacing are normalised before saving.
-  const saved = store.createBooking({ ...ok, patient: { name: ' منى  الزهراني ', mobile: '٠٥٥ ١٠٠ ٠٠٧٧' } });
+  const saved = store.createBooking({ ...ok, patient: { name: ' منى  الزهراني ', mobile: '٠٥٠ ٠٠٠ ٠٠٧٧' } });
   assert.equal(saved.ok, true);
-  assert.deepEqual(saved.booking.patient, { name: 'منى الزهراني', mobile: '0551000077' });
+  assert.deepEqual(saved.booking.patient, { name: 'منى الزهراني', mobile: '0500000077' });
 });
 
 test('store: the same patient cannot hold two overlapping visits', () => {
@@ -656,13 +658,56 @@ test('store: the same patient cannot hold two overlapping visits', () => {
   assert.equal(store.createBooking({ serviceId: 'derma-consult', doctorId: 'dr-reem', date, start: both.start, patient: patient(2) }).ok, true);
 });
 
+test('store: rescheduling or re-activating cannot give one patient two overlapping visits', () => {
+  const { store } = makeStore();
+  const date = '2026-12-08';
+  const snap = store.getSnapshot();
+  const shared = generateSlotsForDoctors({
+    doctors: [sara, reem], date, duration: 30, bookings: snap.bookings, blocks: snap.blocks, now: snap.now, clinic: CLINIC,
+  }).filter((slot) => slot.doctorIds.length === 2);
+  const at = shared[0];
+  const later = shared.find((slot) => slot.start >= at.start + 30);
+  assert.ok(at && later, 'two times when both doctors are free');
+
+  // Reschedule: the patient's second visit cannot be moved onto the first one's time.
+  const first = store.createBooking({ serviceId: 'dental-checkup', doctorId: 'dr-sara', date, start: at.start, patient: patient(1) }).booking;
+  const second = store.createBooking({ serviceId: 'derma-consult', doctorId: 'dr-reem', date, start: later.start, patient: patient(1) }).booking;
+  assert.ok(first && second);
+  const moved = store.rescheduleBooking({ ref: second.ref, mobile: patient(1).mobile, date, start: at.start });
+  assert.equal(moved.reason, 'patient_conflict');
+  assert.equal(store.getBooking(second.id).start, later.start, 'the refused move leaves the booking untouched');
+
+  // Re-activation: a cancelled visit cannot come back while the same patient holds that time elsewhere.
+  assert.equal(store.setStatus(first.id, 'cancelled').ok, true);
+  assert.equal(store.rescheduleBooking({ ref: second.ref, mobile: patient(1).mobile, date, start: at.start }).ok, true);
+  assert.equal(store.setStatus(first.id, 'confirmed').reason, 'patient_conflict');
+  assert.equal(store.getBooking(first.id).status, 'cancelled');
+});
+
+test('store: attendance cannot be recorded before the visit starts', () => {
+  const { store, clock } = makeStore();
+  const date = '2026-12-08';
+  const slot = firstFree(store, sara, date);
+  const made = store.createBooking({ serviceId: 'dental-checkup', doctorId: 'dr-sara', date, start: slot.start, patient: patient(1) }).booking;
+
+  assert.equal(store.setStatus(made.id, 'attended').reason, 'not_started');
+  assert.equal(store.setStatus(made.id, 'no_show').reason, 'not_started');
+  assert.equal(store.getBooking(made.id).status, 'confirmed');
+
+  // Clinic clock exactly at the start time (UTC+3): attendance may now be recorded.
+  const hh = String(Math.floor(slot.start / 60) - 3).padStart(2, '0');
+  const mm = String(slot.start % 60).padStart(2, '0');
+  clock.instant = new Date(`${date}T${hh}:${mm}:00Z`);
+  assert.equal(store.setStatus(made.id, 'attended').booking.status, 'attended');
+});
+
 test('store: cancelling frees the slot; cancelled or past bookings cannot be modified', () => {
   const { store, clock } = makeStore();
   const date = '2026-12-08';
   const slot = firstFree(store, sara, date);
   const { booking: made } = store.createBooking({ serviceId: 'dental-checkup', doctorId: 'dr-sara', date, start: slot.start, patient: patient(1) });
 
-  assert.equal(store.cancelBooking({ ref: made.ref, mobile: '0559999999' }).reason, 'not_found');
+  assert.equal(store.cancelBooking({ ref: made.ref, mobile: '0500000099' }).reason, 'not_found');
   const cancelled = store.cancelBooking({ ref: made.ref, mobile: patient(1).mobile });
   assert.equal(cancelled.ok, true);
   assert.equal(cancelled.booking.status, 'cancelled');
@@ -703,14 +748,12 @@ test('store: rescheduling moves the booking atomically', () => {
 });
 
 test('store: reception status changes, including safe re-activation', () => {
-  const { store } = makeStore();
+  const { store, clock } = makeStore();
   const date = '2026-12-08';
   const slot = firstFree(store, sara, date);
   const request = { serviceId: 'dental-checkup', doctorId: 'dr-sara', date, start: slot.start };
   const a = store.createBooking({ ...request, patient: patient(1) }).booking;
 
-  assert.equal(store.setStatus(a.id, 'attended').booking.status, 'attended');
-  assert.equal(store.setStatus(a.id, 'no_show').booking.status, 'no_show');
   assert.equal(store.setStatus(a.id, 'teleported').reason, 'invalid_status');
   assert.equal(store.setStatus('missing', 'attended').reason, 'not_found');
 
@@ -719,6 +762,11 @@ test('store: reception status changes, including safe re-activation', () => {
   assert.equal(store.setStatus(a.id, 'confirmed').reason, 'conflict', 'slot was re-booked meanwhile');
   assert.equal(store.setStatus(b.id, 'cancelled').ok, true);
   assert.equal(store.setStatus(a.id, 'confirmed').ok, true);
+
+  // After the visit time, reception records the outcome.
+  clock.instant = new Date('2026-12-08T18:00:00Z');
+  assert.equal(store.setStatus(a.id, 'attended').booking.status, 'attended');
+  assert.equal(store.setStatus(a.id, 'no_show').booking.status, 'no_show');
 });
 
 test('store: blocked ranges', () => {
@@ -851,6 +899,9 @@ test('stats: list filtering by doctor, status, date range and free text', () => 
   assert.deepEqual(refs({ query: 'احمد' }), ['NQ-BBBBB']);
   assert.deepEqual(refs({ query: '0500000144' }), ['NQ-DDDDD']);
   assert.deepEqual(refs({ query: '٠٥٠٠٠٠٠١٤٤' }), ['NQ-DDDDD']);
+  assert.deepEqual(refs({ query: '050 000 0144' }), ['NQ-DDDDD'], 'spaces in the mobile');
+  assert.deepEqual(refs({ query: '+966500000144' }), ['NQ-DDDDD'], 'international form');
+  assert.deepEqual(refs({ query: '00966 50 000 0144' }), ['NQ-DDDDD']);
   assert.deepEqual(refs({ query: 'nq-ccc' }), ['NQ-CCCCC']);
   assert.deepEqual(refs({ query: 'nqccc' }), ['NQ-CCCCC']);
   assert.deepEqual(refs({ query: 'لا أحد' }), []);

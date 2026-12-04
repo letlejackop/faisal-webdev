@@ -4,7 +4,7 @@
 
 import { addDays, startOfWeek } from './time.js';
 import { normalizeArabic } from './text.js';
-import { normalizeDigits } from './validation.js';
+import { normalizeDigits, normalizeMobile } from './validation.js';
 import { compareBookings, getShifts, occupiesSlot, overlaps } from './scheduling.js';
 
 /** Sunday → Saturday range of the week containing `date`. */
@@ -99,6 +99,9 @@ export function computeStats({ bookings, blocks, doctors, clinic, now }) {
 export function filterBookings(bookings, filters, now) {
   const { query = '', doctorId = 'all', status = 'all', range = 'all', date = '' } = filters ?? {};
   const text = normalizeArabic(normalizeDigits(query));
+  // A mobile typed with spaces, dashes or a +966 / 00966 prefix still matches the stored 05XXXXXXXX.
+  const mobileQuery = normalizeMobile(query);
+  const searchMobile = /^\d{3,}$/.test(mobileQuery);
   const week = weekRange(now.date);
 
   return bookings
@@ -119,7 +122,8 @@ export function filterBookings(bookings, filters, now) {
       if (text) {
         const haystack = normalizeArabic(`${booking.patient?.name ?? ''} ${booking.patient?.mobile ?? ''} ${booking.ref}`);
         const compactRef = String(booking.ref).replace('-', '').toLowerCase();
-        if (!haystack.includes(text) && !compactRef.includes(text.replace(/[^a-z0-9]/g, '') || '\u0000')) return false;
+        const mobileHit = searchMobile && String(booking.patient?.mobile ?? '').includes(mobileQuery);
+        if (!mobileHit && !haystack.includes(text) && !compactRef.includes(text.replace(/[^a-z0-9]/g, '') || '\u0000')) return false;
       }
       return true;
     })

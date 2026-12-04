@@ -334,7 +334,7 @@ export function createWizard({ root, store, onCommitted = () => {}, onShowBookin
       back: { onClick: () => go('service') },
       next: {
         onClick: () => {
-          if (!state.doctorChoice) showError('اختر طبيبًا، أو اختر «أي طبيب متاح» لنرشّح لك الأقرب.');
+          if (!state.doctorChoice) showError('اختر طبيبًا، أو اختر «أي طبيب متاح» ونختار لك طبيبًا متاحًا في الوقت الذي يناسبك.');
           else go('datetime');
         },
       },
@@ -648,7 +648,7 @@ export function createWizard({ root, store, onCommitted = () => {}, onShowBookin
 
     const rows = [
       row('الخدمة', [svc.name, `${formatDuration(svc.duration)} · ${formatPrice(svc.price)}`], moving ? null : 'service'),
-      row('الطبيب', [doctor.name, autoAssigned ? `${doctor.title} — رشّحناه لك لأنه الأقرب توفّرًا` : doctor.title], moving ? null : 'doctor'),
+      row('الطبيب', [doctor.name, autoAssigned ? `${doctor.title} — اختيار تلقائي من بين الأطباء المتاحين في هذا الوقت` : doctor.title], moving ? null : 'doctor'),
     ];
     if (moving) {
       rows.push(h('div', { class: 'review__row review__row--old' },

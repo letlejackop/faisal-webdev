@@ -328,6 +328,10 @@ input[type="date"].input {
 .field__req {
   color: var(--danger);
 }
+/* --danger is ~4.3:1 on dark surfaces; the lighter red text tone passes 4.5:1. */
+[data-theme="dark"] .field__req {
+  color: var(--red-fg);
+}
 .field__hint {
   font-size: var(--fs-xs);
   color: var(--text-3);
@@ -485,6 +489,10 @@ input[type="date"].input {
 .choice__hint {
   font-size: var(--fs-xs);
   color: var(--text-3);
+}
+/* --text-3 drops to ~4.4:1 on the selected (accent-soft) background. */
+.choice__input:checked + .choice__box .choice__hint {
+  color: var(--text-2);
 }
 
 /* Quantity stepper (inline stock editing). Kept LTR: − 12 + like a number line. */
@@ -1665,6 +1673,12 @@ input[type="date"].input {
 .toast :focus-visible {
   outline-color: #fff;
 }
+/* The drawer sits on the inline-end edge: keep toasts off its action buttons. */
+html.has-overlay .toasts {
+  inset-inline-end: auto;
+  inset-inline-start: 20px;
+  align-items: flex-start;
+}
 
 /* ---------- Small screens ---------- */
 
@@ -1732,6 +1746,12 @@ input[type="date"].input {
   .toasts {
     inset-inline: 12px;
     inset-block-end: 12px;
+    align-items: stretch;
+  }
+  /* The drawer is full width here: lift toasts above its footer. */
+  html.has-overlay .toasts {
+    inset-inline: 12px;
+    inset-block-end: 84px;
     align-items: stretch;
   }
   .toast {

@@ -14,7 +14,7 @@
  */
 
 import { createRng } from './prng.js';
-import { addDays, round2, startOfDay } from './format.js';
+import { addDays, startOfDay } from './format.js';
 import {
   CATALOG, CATEGORIES, CITIES, CUSTOMER_COUNT, DATASET_DAYS, DISTRICTS, FEMALE_NAMES,
   FIRST_ORDER_NUMBER, FREE_SHIPPING_FROM, INITIALS, MALE_NAMES, ORDER_COUNT, PAYMENTS, SEED,
@@ -53,12 +53,16 @@ const STEP_GAP = {
  * documented in the order drawer and verified by the test-suite.
  */
 export function computeTotals(items, discountRate = 0) {
-  const subtotal = round2(items.reduce((sum, item) => sum + item.price * item.qty, 0));
-  const discount = round2(subtotal * discountRate);
-  const shipping = subtotal - discount >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
-  const vat = round2((subtotal - discount + shipping) * VAT_RATE);
-  const total = round2(subtotal - discount + shipping + vat);
-  return { subtotal, discount, shipping, vat, total };
+  // Money maths in whole halalas (integers), rates in basis points, halves rounded up:
+  // exact, unlike rounding binary floating-point products.
+  const halalas = (n) => Math.round(Number(n) * 100);
+  const percentOf = (amount, rate) => Math.floor((amount * Math.round(rate * 10_000) + 5_000) / 10_000);
+  const subtotal = items.reduce((sum, item) => sum + halalas(item.price) * item.qty, 0);
+  const discount = percentOf(subtotal, discountRate);
+  const shipping = subtotal - discount >= halalas(FREE_SHIPPING_FROM) ? 0 : halalas(SHIPPING_FEE);
+  const vat = percentOf(subtotal - discount + shipping, VAT_RATE);
+  const total = subtotal - discount + shipping + vat;
+  return { subtotal: subtotal / 100, discount: discount / 100, shipping: shipping / 100, vat: vat / 100, total: total / 100 };
 }
 
 function buildProducts(rng, today) {
@@ -298,7 +302,17 @@ export function rebaseDataset(data, now = new Date()) {
   const days = Math.round((today - anchor) / DAY);
   if (!Number.isFinite(days) || days <= 0) return false;
 
-  const shift = (iso) => new Date(new Date(iso).getTime() + days * DAY).toISOString();
+  const nowMs = now.getTime();
+  const move = (iso) => new Date(iso).getTime() + days * DAY;
+  let latest = 0;
+  for (const order of data.orders) for (const entry of order.timeline) latest = Math.max(latest, move(entry.at));
+  for (const notification of data.notifications) latest = Math.max(latest, move(notification.at));
+  // Never write history in the future: compress today's entries into the hours already gone.
+  const k = latest > nowMs ? Math.max(0, nowMs - 60_000 - today) / (latest - today) : 1;
+  const shift = (iso) => {
+    const t = move(iso);
+    return new Date(t >= today ? today + (t - today) * k : t).toISOString();
+  };
   for (const order of data.orders) {
     order.createdAt = shift(order.createdAt);
     order.timeline = order.timeline.map((entry) => ({ ...entry, at: shift(entry.at) }));

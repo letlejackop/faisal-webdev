@@ -229,7 +229,8 @@ export function revenueSeries(orders, days, now = new Date()) {
       prevStart: addDays(bucketStart, -days),
       prevEnd: addDays(bucketEnd, -days),
       revenue: 0,
-      orders: 0,
+      orders: 0, // paid orders (revenue), used for the average order value
+      placed: 0, // every order placed, the same measure as the «الطلبات» KPI card
       returns: 0,
       prevRevenue: 0,
     });
@@ -241,6 +242,7 @@ export function revenueSeries(orders, days, now = new Date()) {
     const backDate = back ? new Date(back) : null;
     for (const point of points) {
       if (backDate && backDate >= point.start && backDate < point.end) point.returns++;
+      if (created >= point.start && created < point.end) point.placed++;
       if (!isRevenue(order)) continue;
       if (created >= point.start && created < point.end) {
         point.revenue += order.total;
@@ -432,9 +434,10 @@ export function validateProduct(input, products = [], editingId = null) {
   else if (name.length > 80) errors.name = 'اسم المنتج طويل جدًا (الحد الأقصى 80 حرفًا).';
 
   const category = String(input.category ?? '');
-  if (!CATEGORY_BY_ID[category]) errors.category = 'اختر فئة المنتج.';
+  if (!Object.hasOwn(CATEGORY_BY_ID, category)) errors.category = 'اختر فئة المنتج.';
 
-  const price = parseNumber(input.price);
+  // Validate the value that will be saved (rounded to the halala), not the raw input.
+  const price = round2(parseNumber(input.price));
   if (!Number.isFinite(price) || price <= 0) errors.price = 'أدخل سعرًا صحيحًا أكبر من صفر.';
   else if (price > 100000) errors.price = 'السعر يتجاوز الحد المسموح (100,000).';
 
@@ -457,7 +460,7 @@ export function validateProduct(input, products = [], editingId = null) {
     value: {
       name,
       category,
-      price: Number.isFinite(price) ? round2(price) : 0,
+      price: Number.isFinite(price) ? price : 0,
       stock: stock ?? 0,
       sku,
       description,

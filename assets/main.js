@@ -26,7 +26,7 @@
           upwork: { name: 'Upwork', glyph: 'Up', via: 'Hire me on' },
           linkedin: { name: 'LinkedIn', glyph: 'in', via: 'Connect on' },
           email: { name: 'Email', glyph: '@', via: 'Get in touch by' },
-          github: { name: 'GitHub', glyph: 'GH', via: 'See the code on' }
+          github: { name: 'GitHub', glyph: 'GH', via: "This site's source on" }
         }
       }
     : {
@@ -41,12 +41,12 @@
           upwork: { name: 'Upwork', glyph: 'Up', via: 'تواصل عبر' },
           linkedin: { name: 'LinkedIn', glyph: 'in', via: 'تواصل عبر' },
           email: { name: 'البريد الإلكتروني', glyph: '@', via: 'راسلني عبر' },
-          github: { name: 'GitHub', glyph: 'GH', via: 'تصفّح الكود على' }
+          github: { name: 'GitHub', glyph: 'GH', via: 'كود هذا الموقع على' }
         }
       };
 
   /* Order of the buttons; "hire" marks the channels that count as a way to
-     start a project (GitHub is a code profile only). */
+     start a project (GitHub links to this site's source code only). */
   var CHANNELS = [
     { key: 'mostaql', hire: true },
     { key: 'khamsat', hire: true },

@@ -6,7 +6,7 @@
 
 import { DOCTORS, SOURCE_LABELS, STATUS_LABELS, getDoctor, getService } from '../core/catalog.js';
 import { formatDateMedium, formatTimeRange, isValidDateStr } from '../core/time.js';
-import { STATUSES } from '../core/scheduling.js';
+import { STATUSES, hasStarted } from '../core/scheduling.js';
 import { filterBookings } from '../core/stats.js';
 import { h } from '../ui/dom.js';
 import { icon, ltr } from '../ui/components.js';
@@ -107,13 +107,16 @@ export function createList({ host, store, filters, actions }) {
     resultsHost,
   );
 
-  function statusControl(booking) {
+  function statusControl(booking, now) {
+    // Attendance is recorded only once the visit's time has arrived.
+    const locked = (status) => !hasStarted(booking, now) && (status === 'attended' || status === 'no_show') && status !== booking.status;
     const select = h('select', {
       class: 'status-select',
       dataset: { status: booking.status },
       'aria-label': `حالة حجز ${booking.patient.name}`,
       value: booking.status,
-    }, STATUSES.map((status) => h('option', { value: status }, STATUS_LABELS[status])));
+    }, STATUSES.map((status) => h('option', { value: status, disabled: locked(status) },
+      locked(status) ? `${STATUS_LABELS[status]} (بعد حلول الموعد)` : STATUS_LABELS[status])));
     select.addEventListener('change', () => {
       const outcome = actions.setStatus(booking.id, select.value);
       if (outcome.ok) select.dataset.status = select.value;
@@ -122,7 +125,7 @@ export function createList({ host, store, filters, actions }) {
     return select;
   }
 
-  function row(booking) {
+  function row(booking, now) {
     const service = getService(booking.serviceId);
     const doctor = getDoctor(booking.doctorId);
     return h('tr', { dataset: { booking: booking.id } },
@@ -137,7 +140,7 @@ export function createList({ host, store, filters, actions }) {
       h('td', { dataset: { label: 'الخدمة' } }, service ? service.name : '—'),
       h('td', { dataset: { label: 'الطبيب' } }, doctor ? doctor.name : '—'),
       h('td', { dataset: { label: 'المرجع' } }, ltr(booking.ref, 'list__ref')),
-      h('td', { dataset: { label: 'الحالة' } }, statusControl(booking)),
+      h('td', { dataset: { label: 'الحالة' } }, statusControl(booking, now)),
       h('td', { class: 'list__actions' },
         h('button', {
           type: 'button',
@@ -169,7 +172,7 @@ export function createList({ host, store, filters, actions }) {
           h('th', { scope: 'col' }, 'المرجع'),
           h('th', { scope: 'col' }, 'الحالة'),
           h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, 'إجراءات')))),
-        h('tbody', null, rows.map(row)))));
+        h('tbody', null, rows.map((booking) => row(booking, snap.now))))));
   }
 
   return {

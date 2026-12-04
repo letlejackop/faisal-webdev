@@ -277,7 +277,8 @@ export function mountShell(app) {
     // While the off-canvas menu is open the page behind must not be reachable.
     mainCol.inert = open;
     syncToggle();
-    if (open) $('.nav__item[aria-current="page"], .nav__item', app)?.focus();
+    // A selector list matches in document order, so look for the current page first.
+    if (open) ($('.nav__item[aria-current="page"]', app) || $('.nav__item', app))?.focus();
     else if (mobileNav.matches) toggleButton.focus({ preventScroll: true });
   }
 
@@ -482,6 +483,7 @@ export function mountShell(app) {
     counter.setAttribute('aria-label', `${fmtCount(newOrders, NOUNS.order)} بحالة جديد`);
     const { unread } = notificationsHtml(current);
     $('[data-unread-dot]', app).hidden = unread === 0;
+    notifButton.setAttribute('aria-label', unread ? `الإشعارات (${unread} غير مقروءة)` : 'الإشعارات');
   }
 
   subscribe((event) => {

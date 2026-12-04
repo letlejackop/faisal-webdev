@@ -20,6 +20,7 @@ import {
   canPatientModify,
   checkBlock,
   checkSlot,
+  hasStarted,
   occupiesSlot,
   overlaps,
   sortBookings,
@@ -103,6 +104,17 @@ export function createStore({
     return state.bookings.find((booking) => booking.ref === wantedRef && booking.patient.mobile === wantedMobile) ?? null;
   }
 
+  /** One person cannot be in two chairs at once. */
+  function patientClash(state, mobile, date, start, duration, ignoreId = null) {
+    if (!mobile) return false;
+    return state.bookings.some((b) =>
+      b.id !== ignoreId
+      && b.patient.mobile === mobile
+      && b.date === date
+      && occupiesSlot(b)
+      && overlaps(start, start + duration, b.start, b.start + b.duration));
+  }
+
   /** Doctors to try, in order, for a booking request. */
   function candidateDoctors(input, service, state) {
     const eligible = doctors.filter((doctor) => doctor.serviceIds.includes(service.id));
@@ -142,16 +154,7 @@ export function createStore({
     const candidates = candidateDoctors(input, service, state);
     if (candidates.length === 0) return fail('invalid_doctor');
 
-    // One person cannot be in two chairs at once.
-    if (form.values.mobile) {
-      const end = input.start + service.duration;
-      const sameTime = state.bookings.some((booking) =>
-        booking.patient.mobile === form.values.mobile
-        && booking.date === input.date
-        && occupiesSlot(booking)
-        && overlaps(input.start, end, booking.start, booking.start + booking.duration));
-      if (sameTime) return fail('patient_conflict');
-    }
+    if (patientClash(state, form.values.mobile, input.date, input.start, service.duration)) return fail('patient_conflict');
 
     let reason = 'conflict';
     for (const doctor of candidates) {
@@ -235,6 +238,7 @@ export function createStore({
       excludeBookingId: booking.id,
     });
     if (!check.ok) return fail(check.reason);
+    if (patientClash(state, booking.patient.mobile, date, start, booking.duration, booking.id)) return fail('patient_conflict');
 
     const updated = updateBooking(state, booking.id, { date, start, revision: (booking.revision ?? 0) + 1 });
     return { ok: true, booking: updated, previous: { date: booking.date, start: booking.start } };
@@ -247,12 +251,15 @@ export function createStore({
     const booking = state.bookings.find((item) => item.id === id);
     if (!booking) return fail('not_found');
     if (booking.status === status) return { ok: true, booking };
+    // Attendance can only be recorded once the visit's start time has arrived.
+    if ((status === 'attended' || status === 'no_show') && !hasStarted(booking, now())) return fail('not_started');
 
     if (booking.status === 'cancelled') {
       const end = booking.start + booking.duration;
       const clash = busyIntervals({ doctorId: booking.doctorId, date: booking.date, bookings: state.bookings, blocks: state.blocks, excludeBookingId: booking.id })
         .some((interval) => overlaps(booking.start, end, interval.start, interval.end));
       if (clash) return fail('conflict');
+      if (patientClash(state, booking.patient.mobile, booking.date, booking.start, booking.duration, booking.id)) return fail('patient_conflict');
     }
     return { ok: true, booking: updateBooking(state, id, { status }) };
   }

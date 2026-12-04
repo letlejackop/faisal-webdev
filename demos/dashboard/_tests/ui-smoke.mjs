@@ -384,6 +384,13 @@ await desktop('orders: deep links and CSV export', async () => {
   assert(lines.slice(1).every((line) => line.includes('تم الشحن')));
   assert(dom.downloads[0].type.startsWith('text/csv'));
   click('[data-status="all"]');
+
+  // Inherited property names are not statuses: the deep link is ignored.
+  for (const bogus of ['constructor', '__proto__', 'toString']) {
+    go(`#/orders?status=${bogus}`);
+    equal(need('[data-status="all"]').getAttribute('aria-pressed'), 'true', `?status=${bogus} is ignored`);
+    equal($$('tbody tr').length, 10, `?status=${bogus} keeps the list`);
+  }
 });
 
 await desktop('products: grid, inline stock editing, low-stock highlighting', async () => {
@@ -521,6 +528,7 @@ await desktop('products: add, validate, edit and delete', async () => {
   equal(store.getState().products.length, 40);
   equal(overlays().length, 0);
   assert(lastToast().includes('تم حذف'));
+  equal(document.activeElement, $('[data-fk="add-product"]'), 'focus lands on the add button after a delete');
   await sleep(EXIT);
 
   go(`#/products?edit=${store.getState().products[5].id}`);
@@ -661,12 +669,14 @@ await desktop('top bar: global search with keyboard, notifications, sidebar', as
   const bell = need('[data-action="toggle-notifications"]');
   const notifications = need('#notif-panel');
   assert(!$('[data-unread-dot]').hidden, 'unread indicator');
+  assert(bell.getAttribute('aria-label').includes('غير مقروءة'), 'unread count is announced before the popover opens');
   click(bell);
   assert(!notifications.hidden);
   equal(bell.getAttribute('aria-expanded'), 'true');
   assert($$('.notif', notifications).length >= 4);
   click($('[data-action="read-all"]', notifications));
   assert($('[data-unread-dot]').hidden);
+  equal(bell.getAttribute('aria-label'), 'الإشعارات');
   equal($$('.notif.is-unread', notifications).length, 0);
   press('Escape');
   assert(notifications.hidden, 'Esc closes the popover');
@@ -719,6 +729,10 @@ await mobile('mobile: the sidebar is an off-canvas menu', async () => {
   assert(!page.inert);
   equal(text($('.page-title')), 'المنتجات');
   equal($$('.pcard').length, 40);
+
+  click(toggle);
+  equal(document.activeElement, $('.nav__item[href="#/products"]'), 'the menu opens on the current page');
+  press('Escape');
 });
 
 /* ------------------------------------------------------------------ */

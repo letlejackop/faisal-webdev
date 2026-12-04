@@ -190,7 +190,11 @@ const actions = {
     } else {
       toast(outcome.reason === 'conflict'
         ? 'لا يمكن إعادة تفعيل الحجز: وقته حُجز لمراجع آخر.'
-        : 'تعذّر تحديث الحالة.', { tone: 'error' });
+        : outcome.reason === 'patient_conflict'
+          ? 'لهذا الرقم موعد آخر في الوقت نفسه.'
+          : outcome.reason === 'not_started'
+            ? 'لم يحن وقت الموعد بعد، لذا لا يمكن تسجيل الحضور أو الغياب.'
+            : 'تعذّر تحديث الحالة.', { tone: 'error' });
     }
     return outcome;
   },
@@ -282,9 +286,24 @@ function startDashboard() {
   }
 
   // Live updates: a booking made on the patient page (another tab) appears here.
+  // While a dialog is open the update waits, and is applied once that dialog closes.
   window.addEventListener('storage', (event) => {
     if (event.key !== null && event.key !== STORAGE_KEY) return;
-    if (app.hidden || document.querySelector('dialog[open]')) return;
+    if (app.hidden) return;
+    const openDialogEl = document.querySelector('dialog[open]');
+    if (openDialogEl) {
+      if (openDialogEl.dataset.refreshOnClose) return;
+      openDialogEl.dataset.refreshOnClose = '1';
+      openDialogEl.addEventListener('close', () => {
+        if (app.hidden) return;
+        // Re-rendering replaces the grid / list nodes, so keep focus on the same booking.
+        const focused = document.activeElement;
+        const id = focused?.dataset?.booking ?? focused?.dataset?.open;
+        refresh();
+        if (id) focusBooking(id);
+      }, { once: true });
+      return;
+    }
     refresh();
   });
   setInterval(() => {

@@ -113,8 +113,19 @@ test('schedule: day view per doctor, week view per day', () => {
   assert.equal(columns().length, 5);
 });
 
+test('booking dialog: attendance is locked until the visit time', async () => {
+  const future = stored().bookings.find((b) => b.date === TODAY && b.status === 'confirmed' && b.start > 600);
+  schedule.querySelector(`[data-booking="${future.id}"]`).click();
+  const radios = dialog().querySelectorAll('input');
+  assert.deepEqual(radios.filter((r) => r.disabled).map((r) => r.value), ['attended', 'no_show']);
+  assert.match(dialog().textContent, /بعد حلول وقت الموعد/);
+  buttonByText(dialog(), 'إغلاق').click();
+  await flush();
+  assert.equal(stored().bookings.find((b) => b.id === future.id).status, 'confirmed');
+});
+
 test('booking dialog: status change from the grid, with focus returned', async () => {
-  const target = stored().bookings.find((b) => b.date === TODAY && b.status === 'confirmed');
+  const target = stored().bookings.find((b) => b.date === TODAY && b.status === 'attended' && b.start <= 600);
   const block = schedule.querySelector(`[data-booking="${target.id}"]`);
   block.focus();
   block.click();
@@ -124,16 +135,17 @@ test('booking dialog: status change from the grid, with focus returned', async (
 
   const radios = dialog().querySelectorAll('input');
   assert.deepEqual(radios.map((r) => r.value), ['confirmed', 'attended', 'no_show', 'cancelled']);
-  radios.find((r) => r.value === 'attended').click();
-  assert.equal(stored().bookings.find((b) => b.id === target.id).status, 'attended');
-  assert.match(dialog().querySelector('.dialog__feedback').textContent, /حضر/);
-  assert.match(dialog().querySelector('.status').textContent, /حضر/);
+  assert.ok(radios.every((r) => !r.disabled), 'a visit that has started can take any status');
+  radios.find((r) => r.value === 'no_show').click();
+  assert.equal(stored().bookings.find((b) => b.id === target.id).status, 'no_show');
+  assert.match(dialog().querySelector('.dialog__feedback').textContent, /لم يحضر/);
+  assert.match(dialog().querySelector('.status').textContent, /لم يحضر/);
 
   buttonByText(dialog(), 'إغلاق').click();
   await flush();
   assert.equal(dialog(), null);
   const refreshed = schedule.querySelector(`[data-booking="${target.id}"]`);
-  assert.ok(refreshed.classList.contains('blk--attended'), 'grid re-rendered with the new status');
+  assert.ok(refreshed.classList.contains('blk--no_show'), 'grid re-rendered with the new status');
   assert.equal(document.activeElement, refreshed, 'focus returns to the same booking');
 });
 
@@ -180,6 +192,7 @@ test('list: search, filters and inline status control', async () => {
   const row = rows().find((r) => r.dataset.booking === target.id);
   const select = row.querySelector('.status-select');
   assert.equal(select.value, 'confirmed');
+  assert.deepEqual(select.querySelectorAll('option').filter((o) => o.disabled).map((o) => o.value), ['attended', 'no_show'], 'attendance locked for a future visit');
   choose(select, 'cancelled');
   assert.equal(stored().bookings.find((b) => b.id === target.id).status, 'cancelled');
   assert.equal(select.dataset.status, 'cancelled');
@@ -245,6 +258,33 @@ test('walk-in: reception adds a booking that lands in the grid', async () => {
   await flush();
 });
 
+test('walk-in: opens on a doctor with free times and never on a closed day', async () => {
+  const doctorFilter = schedule.querySelector('select');
+  const dateFilter = schedule.querySelectorAll('input').find((input) => input.type === 'date');
+
+  // Dr. Noura does not work on Sundays → the dialog falls back to a doctor who has free times today.
+  choose(doctorFilter, 'dr-noura');
+  $('btn-walkin').click();
+  let form = dialog().querySelector('form');
+  assert.notEqual($('wi-doctor').value, 'dr-noura');
+  assert.equal($('wi-date').value, TODAY);
+  assert.equal($('wi-time').disabled, false);
+  assert.ok(form.querySelectorAll('select')[2].querySelectorAll('option').length > 0);
+  buttonByText(form, 'تراجع').click();
+  await flush();
+
+  // Friday is closed → the dialog opens on Saturday.
+  choose(doctorFilter, 'all');
+  choose(dateFilter, '2026-12-11');
+  $('btn-walkin').click();
+  form = dialog().querySelector('form');
+  assert.equal($('wi-date').value, '2026-12-12');
+  assert.equal($('wi-time').disabled, false);
+  buttonByText(form, 'تراجع').click();
+  await flush();
+  choose(dateFilter, TODAY);
+});
+
 test('blocked time: refused over bookings, saved otherwise, removable', async () => {
   const busy = stored().bookings.find((b) => b.date === TODAY && b.status !== 'cancelled' && b.doctorId === 'dr-sara');
   $('btn-block').click();
@@ -305,6 +345,20 @@ test('live update, reset and lock', async () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   env.fireStorage(STORAGE_KEY);
   assert.ok(schedule.querySelector('[data-booking="from-patient-tab"]'));
+
+  // An update that arrives while a dialog is open is applied when the dialog closes.
+  $('btn-block').click();
+  const later = stored();
+  later.bookings.push({
+    id: 'while-dialog', ref: 'NQ-LIVE2', serviceId: 'derma-consult', doctorId: 'dr-fahad', date: '2026-12-07', start: 20 * 60 + 30, duration: 30,
+    status: 'confirmed', patient: { name: 'حجز أثناء نافذة مفتوحة', mobile: '0500000178' }, notes: '', reminder: 'sms', source: 'online',
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(later));
+  env.fireStorage(STORAGE_KEY);
+  assert.equal(schedule.querySelector('[data-booking="while-dialog"]'), null, 'not applied under an open dialog');
+  buttonByText(dialog(), 'تراجع').click();
+  await flush();
+  assert.ok(schedule.querySelector('[data-booking="while-dialog"]'), 'applied once the dialog closed');
 
   document.querySelectorAll('[data-action="reset-demo"]')[0].click();
   buttonByText(dialog(), 'إعادة الضبط').click();

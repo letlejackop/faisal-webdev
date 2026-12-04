@@ -470,7 +470,9 @@ export function mount(root, { params = {} } = {}) {
           });
           if (!confirmed) return;
           deleteProduct(product.id);
-          handle.close();
+          // The row that opened the form is gone: land on the add button instead of <body>.
+          handle.close(undefined, { restoreFocus: false });
+          $('[data-fk="add-product"]', root)?.focus({ preventScroll: true });
           toast(`تم حذف «${product.name}».`);
         });
       },

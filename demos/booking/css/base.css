@@ -695,6 +695,13 @@ select.input {
   outline-offset: 2px;
 }
 
+.choice input:disabled { cursor: not-allowed; }
+.choice input:disabled + span {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  opacity: .6;
+}
+
 /* ---------- Notices & empty states ---------- */
 
 .notice {

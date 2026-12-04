@@ -63,14 +63,15 @@ function bucketLabel(point, granularity, withYear = false) {
 /* Markup                                                              */
 /* ------------------------------------------------------------------ */
 
-function kpiCard({ label, glyph, value, delta, comparable, spark }) {
+function kpiCard({ label, glyph, value, delta, comparable, spark, hint = '' }) {
   return `
     <article class="card kpi">
       <header class="kpi__head">
         <h2 class="kpi__label">${label}</h2>
         <span class="kpi__icon">${icon(glyph, { size: 16 })}</span>
       </header>
-      <p class="kpi__value">${value}</p>
+      <p class="kpi__value">${value}</p>${hint ? `
+      <p class="kpi__hint">${hint}</p>` : ''}
       <footer class="kpi__foot">
         <p class="kpi__delta">${
           comparable
@@ -101,7 +102,7 @@ function kpisHtml(model) {
         value: `<span dir="ltr">${fmtNumber(current.orders)}</span>`,
         delta: deltaChip(delta.orders),
         comparable,
-        spark: sparklineSvg(points.map((p) => p.orders)),
+        spark: sparklineSvg(points.map((p) => p.placed)),
       })}
       ${kpiCard({
         label: 'متوسط قيمة الطلب',
@@ -118,6 +119,7 @@ function kpisHtml(model) {
         delta: deltaChip(delta.returnRate, { unit: 'points', goodWhen: 'down' }),
         comparable,
         spark: sparklineSvg(points.map((p) => p.returns)),
+        hint: 'المرتجعات المُعالَجة خلال الفترة ÷ الطلبات المُنشأة خلالها',
       })}
     </section>`;
 }
@@ -131,7 +133,7 @@ function revenueCardHtml(model) {
   const rows = points
     .map(
       (point) =>
-        `<tr><th scope="row">${esc(bucketLabel(point, granularity, true))}</th><td>${esc(fmtMoney(point.revenue))}</td><td>${point.orders}</td></tr>`,
+        `<tr><th scope="row">${esc(bucketLabel(point, granularity, true))}</th><td>${esc(fmtMoney(point.revenue))}</td><td>${point.placed}</td></tr>`,
     )
     .join('');
 
@@ -342,7 +344,7 @@ function tooltipHtml(model, index) {
       <p class="tip__title">${esc(bucketLabel(point, model.series.granularity, true))}</p>
       <p class="tip__row"><span class="legend__key legend__key--current"></span><span class="tip__label">الإيرادات</span><strong class="tip__value">${money(point.revenue)}</strong></p>
       ${comparable ? `<p class="tip__row"><span class="legend__key legend__key--prev"></span><span class="tip__label">الفترة السابقة</span><strong class="tip__value">${money(point.prevRevenue)}</strong></p>` : ''}
-      <p class="tip__row"><span class="legend__key legend__key--none"></span><span class="tip__label">الطلبات</span><strong class="tip__value" dir="ltr">${fmtNumber(point.orders)}</strong></p>
+      <p class="tip__row"><span class="legend__key legend__key--none"></span><span class="tip__label">الطلبات</span><strong class="tip__value" dir="ltr">${fmtNumber(point.placed)}</strong></p>
     </div>`;
 }
 

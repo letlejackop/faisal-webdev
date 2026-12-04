@@ -7,9 +7,9 @@
 import {
   CLINIC, DOCTORS, SERVICES, SOURCE_LABELS, STATUS_LABELS, doctorsForService, getDoctor, getService, reminderLabel,
 } from '../core/catalog.js';
-import { addDays, formatDateLong, formatDuration, formatTime12, formatTimeRange, isValidDateStr } from '../core/time.js';
+import { addDays, formatDateLong, formatDuration, formatTime12, formatTimeRange, isValidDateStr, weekdayOf } from '../core/time.js';
 import { formatPrice } from '../core/text.js';
-import { STATUSES, generateSlots } from '../core/scheduling.js';
+import { STATUSES, generateSlots, hasStarted } from '../core/scheduling.js';
 import { validateMobile, validateName } from '../core/validation.js';
 import { WALKIN_GRACE_MINUTES } from '../core/store.js';
 import { h } from '../ui/dom.js';
@@ -51,6 +51,9 @@ export function openBookingDialog({ store, bookingId, onChanged = () => {}, onCl
   const service = getService(booking.serviceId);
   const doctor = getDoctor(booking.doctorId);
   let currentStatus = booking.status;
+  // Attendance is recorded only once the visit's time has arrived.
+  const started = hasStarted(booking, store.now());
+  const OUTCOME_STATUSES = ['attended', 'no_show'];
 
   const chipHost = h('span', null, statusChip(currentStatus));
   const feedback = h('p', { class: 'dialog__feedback', role: 'status' });
@@ -58,13 +61,23 @@ export function openBookingDialog({ store, bookingId, onChanged = () => {}, onCl
   const item = (label, value) => h('div', { class: 'detail' }, h('dt', null, label), h('dd', null, value));
 
   const statusRadios = STATUSES.map((status) => {
-    const input = h('input', { type: 'radio', name: 'bk-status', value: status, checked: status === currentStatus });
+    const input = h('input', {
+      type: 'radio',
+      name: 'bk-status',
+      value: status,
+      checked: status === currentStatus,
+      disabled: !started && OUTCOME_STATUSES.includes(status) && status !== currentStatus,
+    });
     input.addEventListener('change', () => {
       const outcome = store.setStatus(booking.id, status);
       if (!outcome.ok) {
         feedback.textContent = outcome.reason === 'conflict'
           ? 'لا يمكن إعادة تفعيل الحجز: وقته حُجز لمراجع آخر أو أصبح محجوبًا.'
-          : 'تعذّر تحديث الحالة.';
+          : outcome.reason === 'patient_conflict'
+            ? SLOT_ERRORS.patient_conflict
+            : outcome.reason === 'not_started'
+              ? 'لم يحن وقت الموعد بعد، لذا لا يمكن تسجيل الحضور أو الغياب.'
+              : 'تعذّر تحديث الحالة.';
         feedback.classList.add('is-error');
         for (const radio of statusRadios) radio.input.checked = radio.status === currentStatus;
         return;
@@ -99,7 +112,8 @@ export function openBookingDialog({ store, bookingId, onChanged = () => {}, onCl
         booking.notes ? h('div', { class: 'detail detail--wide' }, h('dt', null, 'ملاحظات'), h('dd', null, booking.notes)) : null),
       h('fieldset', { class: 'field field--group' },
         h('legend', { class: 'field__label' }, 'حالة الحجز'),
-        h('div', { class: 'choice-row' }, statusRadios.map((radio) => radio.el))),
+        h('div', { class: 'choice-row' }, statusRadios.map((radio) => radio.el)),
+        started ? null : h('p', { class: 'field__hint' }, 'يُسجَّل الحضور أو الغياب بعد حلول وقت الموعد.')),
       feedback,
       h('div', { class: 'dialog__foot' },
         h('button', { type: 'button', class: 'btn btn--secondary', onClick: () => dialog.close() }, 'إغلاق'))),
@@ -118,6 +132,33 @@ export function openWalkInDialog({ store, preset = {}, onSaved = () => {} }) {
     date: preset.date && preset.date >= today ? preset.date : today,
     start: Number.isInteger(preset.start) ? preset.start : null,
   };
+
+  /** Free walk-in start times for one doctor, service and day. */
+  function slotsFor({ doctorId, serviceId, date }, snap = store.getSnapshot()) {
+    if (!isValidDateStr(date)) return [];
+    return generateSlots({
+      doctor: getDoctor(doctorId),
+      date,
+      duration: getService(serviceId).duration,
+      bookings: snap.bookings,
+      blocks: snap.blocks,
+      now: snap.now,
+      clinic: CLINIC,
+      step: 15,
+      leadMinutes: -WALKIN_GRACE_MINUTES,
+    });
+  }
+
+  // Never open on a closed day: move to the next day the clinic is open.
+  for (let i = 0; i < 7 && CLINIC.closedWeekdays.includes(weekdayOf(form.date)); i++) form.date = addDays(form.date, 1);
+  // Keep the preset doctor when they still have a free time that day; otherwise open on the first doctor who does.
+  const snap = store.getSnapshot();
+  if (slotsFor(form, snap).length === 0) {
+    const pairs = SERVICES.flatMap((service) => doctorsForService(service.id).map((doctor) => ({ serviceId: service.id, doctorId: doctor.id })));
+    const ordered = presetDoctor ? [...pairs.filter((p) => p.doctorId === presetDoctor.id), ...pairs.filter((p) => p.doctorId !== presetDoctor.id)] : pairs;
+    const first = ordered.find((pair) => slotsFor({ ...pair, date: form.date }, snap).length > 0);
+    if (first) Object.assign(form, first);
+  }
 
   const nameInput = h('input', { class: 'input', id: 'wi-name', type: 'text', autocomplete: 'off', 'aria-required': 'true', autofocus: true });
   const mobileInput = h('input', {
@@ -155,21 +196,7 @@ export function openWalkInDialog({ store, preset = {}, onSaved = () => {} }) {
   }
 
   function refreshTimes() {
-    const snap = store.getSnapshot();
-    const service = getService(form.serviceId);
-    const slots = isValidDateStr(form.date)
-      ? generateSlots({
-        doctor: getDoctor(form.doctorId),
-        date: form.date,
-        duration: service.duration,
-        bookings: snap.bookings,
-        blocks: snap.blocks,
-        now: snap.now,
-        clinic: CLINIC,
-        step: 15,
-        leadMinutes: -WALKIN_GRACE_MINUTES,
-      })
-      : [];
+    const slots = slotsFor(form);
     if (slots.length === 0) {
       form.start = null;
       setOptions(timeSelect, [{ value: '', label: 'لا توجد أوقات متاحة في هذا اليوم' }], '');

@@ -306,7 +306,7 @@ export function mount(root, { params = {} } = {}) {
   let drawerOrderId = null;
 
   // Deep links: #/orders?status=shipped, #/orders?q=…, #/orders?order=o10418
-  if (params.status && (params.status === 'all' || STATUS_BY_ID[params.status])) {
+  if (params.status && (params.status === 'all' || Object.hasOwn(STATUS_BY_ID, params.status))) {
     Object.assign(ui, { status: params.status, q: '', payment: 'all', from: '', to: '', page: 1 });
     ui.selected.clear();
   }

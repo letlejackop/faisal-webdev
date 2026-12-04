@@ -105,11 +105,11 @@ test('wizard: each step validates before moving on, then a booking is confirmed'
   // Errors clear while typing; blur normalises Arabic-Indic digits.
   typeInto(document.getElementById('pt-name'), 'منى الزهراني');
   assert.equal(document.getElementById('pt-name-error').textContent, '');
-  typeInto(document.getElementById('pt-mobile'), '0551');
+  typeInto(document.getElementById('pt-mobile'), '0500');
   assert.match(document.getElementById('pt-mobile-error').textContent, /10 أرقام/);
-  typeInto(document.getElementById('pt-mobile'), '٠٥٥ ١٢٣ ٤٥٦٧');
+  typeInto(document.getElementById('pt-mobile'), '٠٥٠ ٠٠٠ ٠٠١٢');
   document.getElementById('pt-notes').focus(); // blur the mobile field
-  assert.equal(document.getElementById('pt-mobile').value, '0551234567');
+  assert.equal(document.getElementById('pt-mobile').value, '0500000012');
   assert.equal(document.getElementById('pt-mobile').getAttribute('aria-invalid'), 'false');
   radio('pt-reminder', 'whatsapp').click();
   next();
@@ -118,7 +118,7 @@ test('wizard: each step validates before moving on, then a booking is confirmed'
   const review = wizard.querySelector('.review').textContent;
   assert.match(review, /فحص واستشارة الأسنان/);
   assert.match(review, /منى الزهراني/);
-  assert.match(review, /0551234567/);
+  assert.match(review, /0500000012/);
   assert.match(review, /واتساب/);
   assert.match(review, /الأحد 6 ديسمبر 2026/);
 
@@ -129,7 +129,7 @@ test('wizard: each step validates before moving on, then a booking is confirmed'
   assert.match(ref, /^NQ-[A-Z0-9]{5}$/);
   const saved = stored().bookings.find((b) => b.ref === ref);
   assert.equal(stored().bookings.length, before + 1);
-  assert.equal(saved.patient.mobile, '0551234567');
+  assert.equal(saved.patient.mobile, '0500000012');
   assert.equal(saved.start, Number(firstSlot.value));
   assert.equal(saved.reminder, 'whatsapp');
   assert.equal(saved.status, 'confirmed');
@@ -226,7 +226,7 @@ test('wizard: a slot taken in another tab is caught at confirmation', () => {
   const start = Number(slots().find((input) => input.checked).value);
   const date = wizard.querySelector('.is-selected').dataset.date;
   next();
-  fillDetails('هند القرني', '0552223333');
+  fillDetails('هند القرني', '0500000023');
   next();
   assert.match(title(), /راجِع حجزك/);
 

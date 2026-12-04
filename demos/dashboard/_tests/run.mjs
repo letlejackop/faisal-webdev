@@ -139,8 +139,10 @@ test('dataset: totals follow subtotal − discount + shipping + 15% VAT', () => 
   for (const order of data.orders) {
     const subtotal = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
     near(order.subtotal, subtotal, 0.001, `subtotal of ${order.number}`);
-    near(order.vat, (order.subtotal - order.discount + order.shipping) * VAT_RATE, 0.006, `vat of ${order.number}`);
-    near(order.total, order.subtotal - order.discount + order.shipping + order.vat, 0.006, `total of ${order.number}`);
+    // Exact, in whole halalas: VAT is 15% of the taxable amount, halves rounded up.
+    const taxable = Math.round(order.subtotal * 100) - Math.round(order.discount * 100) + Math.round(order.shipping * 100);
+    equal(Math.round(order.vat * 100), Math.floor((taxable * 15 + 50) / 100), `vat of ${order.number}`);
+    equal(Math.round(order.total * 100), taxable + Math.round(order.vat * 100), `total of ${order.number}`);
     assert(order.shipping === 0 || order.shipping === 25);
     assert(order.items.length >= 1 && order.items.length <= 4);
     assert(new Set(order.items.map((i) => i.productId)).size === order.items.length, 'no duplicate lines');
@@ -156,6 +158,13 @@ test('dataset: computeTotals applies free shipping from 300 SAR', () => {
   equal(large.discount, 40);
   equal(large.shipping, 0);
   equal(large.total, 414);
+  // Half-halala VAT rounds up (binary floating point used to round these down).
+  const half = computeTotals([{ price: 349, qty: 2 }], 0.15);
+  equal(half.discount, 104.7);
+  equal(half.vat, 89);
+  equal(half.total, 682.3);
+  equal(computeTotals([{ price: 39, qty: 2 }], 0.15).vat, 13.7);
+  equal(computeTotals([{ price: 273, qty: 1 }], 0.1).vat, 40.61);
 });
 
 test('dataset: every status has a consistent timeline', () => {
@@ -215,6 +224,27 @@ test('dataset: rebasing shifts every date by whole days', () => {
   equal(shift, 3 * 86_400_000);
   equal(new Date(copy.orders[5].timeline[0].at) - new Date(data.orders[5].timeline[0].at), 3 * 86_400_000);
   equal(rebaseDataset(copy, later), false, 'idempotent');
+});
+
+test('dataset: rebasing to an earlier time of day never dates history in the future', () => {
+  for (const [first, next] of [
+    [new Date(2026, 11, 4, 22, 0), new Date(2026, 11, 5, 9, 0)],
+    [new Date(2026, 11, 4, 15, 30), new Date(2026, 11, 5, 8, 0)],
+    [new Date(2026, 11, 4, 23, 50), new Date(2026, 11, 6, 0, 0, 20)],
+  ]) {
+    const copy = JSON.parse(JSON.stringify(generateDataset({ now: first })));
+    equal(rebaseDataset(copy, next), true);
+    const label = `${first.toISOString()} → ${next.toISOString()}`;
+    for (const order of copy.orders) {
+      assert(new Date(order.createdAt) <= next, `${label}: order ${order.number} in the future`);
+      equal(order.timeline[0].at, order.createdAt, `${label}: timeline starts at createdAt`);
+      for (let i = 0; i < order.timeline.length; i++) {
+        assert(new Date(order.timeline[i].at) <= next, `${label}: timeline of ${order.number} in the future`);
+        if (i) assert(order.timeline[i].at >= order.timeline[i - 1].at, `${label}: timeline of ${order.number} goes back in time`);
+      }
+    }
+    for (const notification of copy.notifications) assert(new Date(notification.at) <= next, `${label}: notification in the future`);
+  }
 });
 
 test('format: numbers, money and percentages use Western digits', () => {
@@ -390,6 +420,7 @@ test('kpis: chart series adds up to the headline revenue', () => {
     equal(series.granularity, days === 90 ? 'week' : 'day');
     near(series.points.reduce((sum, p) => sum + p.revenue, 0), k.current.revenue, 0.05, `${days}d revenue`);
     equal(series.points.reduce((sum, p) => sum + p.orders, 0), k.current.paidOrders, `${days}d paid orders`);
+    equal(series.points.reduce((sum, p) => sum + p.placed, 0), k.current.orders, `${days}d placed orders match the «الطلبات» card`);
     equal(series.points.reduce((sum, p) => sum + p.returns, 0), k.current.returns, `${days}d returns`);
     near(series.points.reduce((sum, p) => sum + p.prevRevenue, 0), k.previous.revenue, 0.05, `${days}d previous revenue`);
     for (let i = 1; i < series.points.length; i++) {
@@ -474,6 +505,11 @@ test('products: form validation', () => {
   assert(validateProduct({ ...valid, sku: existing.sku }, data.products, existing.id).ok, 'own SKU allowed when editing');
   assert(validateProduct({ ...valid, price: '١٤٩٫٥' }, data.products).ok, 'Arabic digits accepted');
   assert(validateProduct({ ...valid, sku: 'bad sku!' }, data.products).errors.sku, 'SKU charset');
+  assert(validateProduct({ ...valid, price: '0.004' }, data.products).errors.price, 'a price that rounds to 0.00 is rejected');
+  equal(validateProduct({ ...valid, price: '0.005' }, data.products).value.price, 0.01, 'the smallest valid price');
+  for (const bogus of ['constructor', '__proto__', 'toString']) {
+    assert(validateProduct({ ...valid, category: bogus }, data.products).errors.category, `category "${bogus}" rejected`);
+  }
 });
 
 test('global search: grouped results across entities', () => {
@@ -591,6 +627,22 @@ test('store: actions mutate state, notify subscribers and can be undone', () => 
     'orders,orders,product-stock,products,products,products,settings,notifications,appearance,reset',
     'one event per effective change',
   );
+});
+
+test('store: product ids are never reused', () => {
+  store.initStore(NOW);
+  const values = { category: 'home', price: 10, stock: 1, description: '', active: true };
+  const created = store.saveProduct({ ...values, name: 'منتج اختبار', sku: 'HOM-9999' });
+  store.deleteProduct(created.id);
+  const again = store.saveProduct({ ...values, name: 'منتج اختبار آخر', sku: 'HOM-9998' });
+  assert(again.id !== created.id, 'a deleted product id is never reused');
+  // Deleting the catalogue's highest id must not hand its sales history to the next new product.
+  const highest = [...store.getState().products].sort((a, b) => Number(b.id.slice(1)) - Number(a.id.slice(1)))[0];
+  store.deleteProduct(highest.id);
+  const fresh = store.saveProduct({ ...values, name: 'منتج جديد تمامًا', sku: 'HOM-9997' });
+  assert(fresh.id !== highest.id, 'new id differs from the deleted one');
+  assert(!store.getState().orders.some((o) => o.items.some((i) => i.productId === fresh.id)), 'new product starts without sales');
+  store.resetDemoData(NOW);
 });
 
 /* ------------------------------------------------------------------ */

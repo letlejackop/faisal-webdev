@@ -35,7 +35,7 @@ export function validateMobile(input, { required = true } = {}) {
   const value = normalizeMobile(input);
   if (value === '') {
     return required
-      ? { ok: false, value, error: 'أدخل رقم الجوال لنتمكن من تأكيد موعدك.' }
+      ? { ok: false, value, error: 'أدخل رقم الجوال.' }
       : { ok: true, value };
   }
   if (!/^05\d{8}$/.test(value)) {
@@ -46,12 +46,12 @@ export function validateMobile(input, { required = true } = {}) {
 
 export function validateName(input) {
   const value = String(input ?? '').replace(/\s+/g, ' ').trim();
-  if (value === '') return { ok: false, value, error: 'اكتب الاسم الكامل لنسجّل الموعد باسمك.' };
+  if (value === '') return { ok: false, value, error: 'اكتب الاسم الكامل.' };
   if (/\d/.test(normalizeDigits(value)) || !/^[\p{L}\p{M}\s.'’-]+$/u.test(value)) {
     return { ok: false, value, error: 'يُكتب الاسم بالحروف فقط، بدون أرقام أو رموز.' };
   }
   const letters = value.replace(/[^\p{L}]/gu, '');
-  if (letters.length < 3) return { ok: false, value, error: 'الاسم قصير جدًا — اكتب الاسم الأول واسم العائلة.' };
+  if (letters.length < 3) return { ok: false, value, error: 'الاسم قصير جدًا — اكتب 3 أحرف على الأقل.' };
   if (value.length > NAME_MAX) return { ok: false, value, error: `الاسم طويل جدًا — الحد الأقصى ${NAME_MAX} حرفًا.` };
   return { ok: true, value };
 }
@@ -79,7 +79,7 @@ export function normalizeReference(input) {
 
 export function validateReference(input) {
   const value = normalizeReference(input);
-  if (value === '') return { ok: false, value, error: 'أدخل رقم المرجع الذي ظهر لك بعد تأكيد الحجز.' };
+  if (value === '' && String(input ?? '').trim() === '') return { ok: false, value, error: 'أدخل رقم المرجع الذي ظهر لك بعد تأكيد الحجز.' };
   if (!/^NQ-[A-Z0-9]{5}$/.test(value)) {
     return { ok: false, value, error: 'رقم المرجع يبدأ بـ NQ ويليه 5 أحرف أو أرقام، مثل NQ-AB123.' };
   }

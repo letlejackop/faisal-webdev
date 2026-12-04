@@ -84,7 +84,7 @@
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "الأنظمة الخلفية وواجهات REST API" } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "الربط مع الخدمات الخارجية" } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "إصلاح الأخطاء وتحسين الأداء" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ألعاب وتفاعلات بث تيك توك لايف" } }
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "الأنظمة اللحظية وطبقات البث التفاعلية" } }
           ]
         }
       }
@@ -305,12 +305,12 @@
               <span class="service__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></span>
               <span class="service__no" aria-hidden="true">S/06</span>
             </div>
-            <h3>ألعاب وتفاعلات بث تيك توك لايف</h3>
-            <p class="service__outcome">بثّ يشارك فيه المتابعون بدل الاكتفاء بالمشاهدة.</p>
+            <h3>الأنظمة اللحظية (Real-time)</h3>
+            <p class="service__outcome">بيانات وأحداث تصل إلى مستخدميك لحظة حدوثها، دون تحديث الصفحة.</p>
             <ul class="dlist" role="list">
-              <li>ألعاب تتحكم بها الهدايا والإعجابات والتعليقات</li>
-              <li>طبقات عرض (Overlays) تعمل مع OBS و TikTok LIVE Studio</li>
-              <li>تخصيص الشكل والقواعد بما يناسب بثّك</li>
+              <li>لوحات متابعة حيّة وإشعارات فورية</li>
+              <li>أنظمة خلفية قائمة على الأحداث (WebSocket و Kafka)</li>
+              <li>طبقات عرض تفاعلية للبث المباشر عبر الواجهات الرسمية للمنصات</li>
             </ul>
           </article>
         </div>
@@ -489,10 +489,10 @@
               </div>
               <div class="work-card__body">
                 <p class="badge">مشروع تجريبي</p>
-                <h3>لعبة تفاعلية لبث تيك توك لايف</h3>
-                <p class="work-card__desc">لعبة يتحكم المشاهدون في مجرياتها عبر الهدايا والإعجابات والتعليقات أثناء البث المباشر.</p>
+                <h3>لعبة بث مباشر تفاعلية — نموذج أولي</h3>
+                <p class="work-card__desc">نموذج أولي للعبة يتحكم المشاهدون في مجرياتها عبر الهدايا والإعجابات والتعليقات، جُرِّب حتى الآن بأحداث مشاهدين محاكاة.</p>
                 <ul class="tags" role="list" aria-label="التصنيفات">
-                  <li>TikTok LIVE</li>
+                  <li>أحداث لحظية</li>
                   <li>OBS</li>
                   <li>عربي + English</li>
                 </ul>
@@ -507,22 +507,22 @@
       </div>
     </section>
 
-    <!-- ============ TikTok LIVE game ============ -->
+    <!-- ============ Live-stream game prototype ============ -->
     <section class="section section--alt section--flush-top" id="tiktok" aria-labelledby="tiktok-title">
       <div class="wrap">
         <div class="feature" data-reveal>
           <div class="feature__copy">
             <p class="kicker"><span class="kicker__no">02.4</span><span class="kicker__rule" aria-hidden="true"></span><span>لعبة البث المباشر</span><span class="badge">مشروع تجريبي</span></p>
-            <h2 id="tiktok-title">لعبة تفاعلية يحرّكها جمهور بثّك</h2>
-            <p class="feature__lead">لعبة تُعرض داخل البث عبر OBS أو TikTok LIVE Studio، ويتحكم المشاهدون في مجرياتها لحظة بلحظة: كل هدية أو إعجاب أو تعليق ينعكس على الشاشة أمام الجميع.</p>
+            <h2 id="tiktok-title">لعبة تفاعلية يحرّكها جمهور البث</h2>
+            <p class="feature__lead">نموذج أولي للعبة بث مباشر تعمل على أحداث مشاهدين محاكاة، وتُعرض كطبقة في المتصفح (مثل مصدر متصفح في OBS): كل هدية أو إعجاب أو تعليق يتحول إلى حدث على الشاشة. جُرِّبت حتى الآن في وضع المحاكاة فقط، ولم تُشغَّل بعد على بث حقيقي.</p>
             <ul class="dlist" role="list">
               <li><strong>تفاعل لحظي:</strong> <span>الهدايا والإعجابات والتعليقات تتحول إلى أحداث داخل اللعبة.</span></li>
-              <li><strong>جاهزة للبث:</strong> <span>تُعرض في OBS أو TikTok LIVE Studio.</span></li>
+              <li><strong>طبقة في المتصفح:</strong> <span>تُضاف إلى OBS كمصدر متصفح.</span></li>
               <li><strong>بلغتين:</strong> <span>واجهة بالعربية والإنجليزية.</span></li>
-              <li><strong>عدة أنماط لعب:</strong> <span>تختار منها ما يناسب أسلوب بثّك.</span></li>
+              <li><strong>عدة أنماط لعب:</strong> <span>لكل نمط قواعده وطريقة تفاعله.</span></li>
             </ul>
             <a class="btn btn--ghost" href="#contact">
-              اطلب لعبة لبثّك
+              اطلب نظامًا لحظيًا
               <svg class="icon icon--dir" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>

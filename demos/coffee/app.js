@@ -32,6 +32,9 @@
   const fmt = value => numberFormat.format(value);
   const money = value => `${fmt(value)} ${CONFIG.currency}`;
   const round2 = value => Math.round((value + Number.EPSILON) * 100) / 100;
+  // الأسعار شاملة الضريبة، فنستخرج الضريبة المتضمَّنة: المبلغ × 15 / 115، بالهللات لتجنّب أخطاء الكسور.
+  const VAT_PERCENT = Math.round(CONFIG.vatRate * 100);
+  const includedVat = amount => Math.round((Math.round(amount * 100) * VAT_PERCENT) / (100 + VAT_PERCENT)) / 100;
   const weightLabel = grams => (Number(grams) === 1000 ? '1 كجم' : '250 جم');
 
   function countLabel(n) {
@@ -49,12 +52,13 @@
     .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
 
   // يقبل 05XXXXXXXX، وأيضًا ‎+9665XXXXXXXX‎ و 5XXXXXXXX والأرقام الهندية، ويعيدها بصيغة 05XXXXXXXX.
+  // لا نقصّ الأرقام الزائدة: رقم من 11 خانة يبقى كما هو فيرفضه التحقق بدل أن يُقبل ناقصًا.
   function normalizePhone(raw) {
     let digits = toWesternDigits(String(raw)).replace(/\D/g, '');
     if (digits.startsWith('00966')) digits = digits.slice(5);
     else if (digits.startsWith('966') && digits.length > 10) digits = digits.slice(3);
     if (digits.length === 9 && digits.startsWith('5')) digits = `0${digits}`;
-    return digits.slice(0, 10);
+    return digits;
   }
 
   function h(tag, attrs = {}, ...children) {
@@ -285,6 +289,7 @@
       shipText: $('[data-ship-text]'),
       shipBar: $('[data-ship-bar]'),
       subtotal: $('[data-subtotal]'),
+      shipFee: $('[data-ship-fee]'),
       vat: $('[data-vat]'),
       total: $('[data-total]'),
       countText: $('[data-cart-count-text]'),
@@ -323,8 +328,8 @@
         count += item.qty;
       });
       subtotal = round2(subtotal);
-      const vat = round2(subtotal * CONFIG.vatRate);
-      return { subtotal, vat, total: round2(subtotal + vat), count };
+      // أسعار الكتالوج نهائية شاملة الضريبة: الإجمالي = المجموع، والضريبة سطر معلوماتي منه.
+      return { subtotal, vat: includedVat(subtotal), total: subtotal, count };
     }
 
     function renderItem(item) {
@@ -378,6 +383,7 @@
       if (els.ship) els.ship.hidden = isEmpty;
 
       if (els.subtotal) els.subtotal.textContent = money(t.subtotal);
+      if (els.shipFee) els.shipFee.textContent = t.subtotal >= CONFIG.freeShippingFrom ? 'مجانًا' : 'يُحدَّد حسب طريقة الاستلام';
       if (els.vat) els.vat.textContent = money(t.vat);
       if (els.total) els.total.textContent = money(t.total);
 
@@ -436,7 +442,7 @@
 
         if (action === 'inc') {
           if (item.qty >= CONFIG.maxQty) {
-            toast(`الحد الأقصى ${CONFIG.maxQty} كيسًا من المحصول الواحد في الطلب.`);
+            toast(`الحد الأقصى ${CONFIG.maxQty} كيسًا من كل محصول ووزن في الطلب.`);
             return;
           }
           item.qty += 1;
@@ -512,7 +518,7 @@
       addBtn.addEventListener('click', () => {
         const weight = selectedWeight();
         if (!cart.add(product.id, weight)) {
-          toast(`وصلت الحد الأقصى (${CONFIG.maxQty} كيسًا) من «${product.name}» في الطلب الواحد.`);
+          toast(`وصلت الحد الأقصى (${CONFIG.maxQty} كيسًا) من «${product.name}» بوزن ${weightLabel(weight)} في الطلب الواحد.`);
           return;
         }
         addBtn.classList.add('is-added');
@@ -587,6 +593,7 @@
     let busy = false;
     let busyTimer = 0;
 
+    const BRANCH_CITIES = ['الرياض', 'جدة', 'الخبر'];
     const deliveryValue = () => (deliveryRadios.find(radio => radio.checked) || { value: '' }).value;
     const values = () => ({
       fullname: controls.fullname.value.trim().replace(/\s+/g, ' '),
@@ -599,7 +606,12 @@
       fullname: value => (value.length >= 3 && /\p{L}/u.test(value) ? '' : 'اكتب اسمك الكامل (3 أحرف على الأقل).'),
       phone: value => (/^05\d{8}$/.test(value) ? '' : 'اكتب رقم جوال سعوديًّا صحيحًا: 10 أرقام تبدأ بـ 05.'),
       city: value => (value ? '' : 'اختر مدينتك من القائمة.'),
-      delivery: value => (value ? '' : 'اختر طريقة الاستلام.'),
+      delivery: value => {
+        if (!value) return 'اختر طريقة الاستلام.';
+        const city = values().city;
+        if (value === 'pickup' && city && !BRANCH_CITIES.includes(city)) return 'الاستلام متاح من فروعنا في الرياض وجدة والخبر فقط. اختر التوصيل للباب.';
+        return '';
+      },
     };
 
     function setError(name, message) {
@@ -619,7 +631,8 @@
       const t = cart.totals();
       const method = deliveryValue();
       const fee = method === 'delivery' && t.subtotal < CONFIG.freeShippingFrom ? CONFIG.shippingFee : 0;
-      return { ...t, method, fee, grand: round2(t.total + fee) };
+      const grand = round2(t.total + fee);
+      return { ...t, method, fee, grand, vat: includedVat(grand) };
     }
 
     function updateSummary() {
@@ -659,8 +672,8 @@
       }
       const data = values();
       const q = quote();
-      const where = q.method === 'pickup' ? 'استلام من الفرع' : `توصيل إلى ${data.city}`;
-      $('[data-order-greeting]', modal).textContent = `شكرًا يا ${data.fullname.split(' ')[0]}! في المتجر الحقيقي يبدأ تجهيز طلبك من هذه اللحظة.`;
+      const where = q.method === 'pickup' ? `استلام من فرع ${data.city}` : `توصيل إلى ${data.city}`;
+      $('[data-order-greeting]', modal).textContent = `شكرًا يا ${data.fullname}! في المتجر الحقيقي يبدأ تجهيز طلبك من هذه اللحظة.`;
       $('[data-order-no]', modal).textContent = orderNumber();
       $('[data-order-summary]', modal).textContent = `${countLabel(q.count)} · ${where} · الإجمالي ${money(q.grand)}`;
 
@@ -703,6 +716,11 @@
       };
       control.addEventListener('input', recheck);
       control.addEventListener('change', recheck);
+    });
+
+    // تغيير المدينة بعد اختيار الاستلام: نعيد التحقق لنُظهر أو نُخفي تنبيه الفروع فورًا.
+    controls.city.addEventListener('change', () => {
+      if (deliveryValue() === 'pickup') validateField('delivery');
     });
 
     deliveryRadios.forEach(radio => radio.addEventListener('change', () => {

@@ -332,6 +332,8 @@ small { font-size: .82em; }
 }
 .totals__grand dt { color: var(--ink); font-weight: 700; }
 .totals__grand dd { font-weight: 700; }
+.totals .totals__vat { font-size: .85rem; }
+.totals__vat dd { font-weight: 400; color: var(--muted); }
 
 /* ---------- 3) الترويسة ---------- */
 .site-header {
@@ -1406,6 +1408,7 @@ legend.field__label { margin-block-end: .35rem; }
   transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 .field__input::placeholder { color: #74665a; opacity: 1; }
+.field__input--area { resize: vertical; }
 .field__input[dir="ltr"] { text-align: end; } /* أرقام وبريد LTR لكن بمحاذاة تناسب النموذج العربي */
 .field__input:focus-visible {
   outline: 3px solid transparent;

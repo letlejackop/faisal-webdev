@@ -7,7 +7,8 @@
  *
  * Hire/contact channels: mostaql, khamsat, bahr, fiverr, upwork, linkedin, email.
  * While all of those are empty, the page shows a neutral "coming soon" line.
- * "github" is treated as a code profile, not as a way to place an order.
+ * "github" points to this site's own source repository; it is not a way to
+ * place an order.
  */
 window.SITE_CONFIG = {
   links: {
@@ -16,7 +17,7 @@ window.SITE_CONFIG = {
     bahr: "",
     fiverr: "",
     upwork: "",
-    github: "https://github.com/letlejackop",
+    github: "https://github.com/letlejackop/faisal-webdev",
     linkedin: "",
     email: ""
   }

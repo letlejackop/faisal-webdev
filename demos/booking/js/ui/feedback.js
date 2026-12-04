@@ -66,14 +66,23 @@ export function openDialog({ title, content, wide = false, onClose }) {
   );
   dialog.addEventListener('close', finish);
   // Clicking the backdrop closes the dialog. The backdrop reports the <dialog> itself as the
-  // target, so the pointer position is checked too (a text selection that ends outside the
-  // box must not dismiss a half-filled form).
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
+  // target, so the pointer position is checked too. The press must also have started on the
+  // backdrop: a text selection that starts in a field and ends outside the box makes the browser
+  // fire the click on the <dialog>, and that must not dismiss a half-filled form.
+  const outsideBox = (event) => {
     const box = dialog.getBoundingClientRect();
-    const inside = event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom;
-    if (!inside) close();
+    return !(event.clientX >= box.left && event.clientX <= box.right
+      && event.clientY >= box.top && event.clientY <= box.bottom);
+  };
+  let pressedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    pressedOnBackdrop = event.target === dialog && outsideBox(event);
+  });
+  dialog.addEventListener('click', (event) => {
+    const fromBackdrop = pressedOnBackdrop;
+    pressedOnBackdrop = false;
+    if (event.target !== dialog || !fromBackdrop) return;
+    if (outsideBox(event)) close();
   });
 
   document.body.append(dialog);

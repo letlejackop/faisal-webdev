@@ -38,6 +38,11 @@
   font-variant-numeric: normal;
   line-height: 1.3;
 }
+.kpi__hint {
+  margin-block-start: -4px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
 .kpi__value .money {
   font-variant-numeric: normal;
 }
